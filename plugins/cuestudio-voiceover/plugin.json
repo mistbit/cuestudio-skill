@@ -2,7 +2,7 @@
   "name": "cuestudio-voiceover",
   "displayName": "CueStudio 配音工坊",
   "description": "Standalone voiceover, forced word alignment, SFX/BGM ducked mixing, SRT captions, and broadcast LUFS mastering powered by CueStudio's audio foundation (Volc Seed-TTS, MLX offline, Edge, OpenAI, HTTP).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "CueStudio"

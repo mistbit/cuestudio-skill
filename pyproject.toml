@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cuestudio-sdk"
+version = "0.2.0"
+description = "Standalone SDK for multi-backend TTS voiceover, forced word alignment, procedural SFX/BGM mixing, broadcast LUFS mastering, free media search, and Bilibili/YouTube publishing."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "pillow>=10.4.0",
+    "pydantic>=2.8.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+edge = [
+    "edge-tts>=6.1.12",
+]
+mlx = [
+    "mlx-audio>=0.2.0",
+    "huggingface-hub>=0.25.0",
+]
+openai = [
+    "openai>=1.50.0",
+]
+hf = [
+    "huggingface-hub>=0.25.0",
+]
+all = [
+    "cuestudio-sdk[edge,mlx,openai,hf]",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cuestudio_sdk"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/cuestudio_sdk/assets" = "cuestudio_sdk/assets"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "B", "UP", "I", "PLW1510"]
+ignore = ["E501"]

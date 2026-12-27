@@ -21,7 +21,7 @@ description: >-
 VO=<SKILL_DIR>/scripts/voiceover_bridge.py
 ```
 
-脚本会自动切入本机 CueStudio 的 `.venv/bin/python`；若在非默认目录，可传 `--repo /path/to/cuestudio` 或设置 `CUESTUDIO_ROOT`。
+脚本基于独立的 `cuestudio-sdk`（无需克隆 CueStudio 主仓库），首次运行 `./install.sh` 后会自动切入 `~/.local/share/cuestudio-skill/.venv/bin/python`；配置文件位于 `~/.config/cuestudio-skill/.env`。
 
 ## 常用流程
 

@@ -2,7 +2,7 @@
   "name": "cuestudio-publisher",
   "displayName": "CueStudio 发布助手",
   "description": "Publish any local MP4 video to Bilibili (via biliup) and YouTube (via Data API v3 resumable OAuth) reusing CueStudio's existing auth, cover compression, chapter formatting, and duplicate-upload guards. Safe-by-default with dry-run previews, only_self on Bilibili, and private on YouTube.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "CueStudio"

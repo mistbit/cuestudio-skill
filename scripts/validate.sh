@@ -14,8 +14,9 @@ while IFS= read -r py_file; do
   echo "  OK  ${py_file#"$ROOT_DIR/"}"
 done < <(find "$ROOT_DIR" -name "*.py" -not -path "*/.git/*" -not -path "*/__pycache__/*" | sort)
 
-echo "==> Checking plugin.json manifests and SKILL.md frontmatter"
+echo "==> Checking plugin.json manifests, SKILL.md frontmatter, and standalone SDK purity"
 python3 - "$ROOT_DIR" <<'PY'
+import ast
 import json
 import re
 import sys
@@ -23,16 +24,8 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 allowed_keys = {
-    "name",
-    "displayName",
-    "description",
-    "logo",
-    "suggestedPrompts",
-    "version",
-    "author",
-    "homepage",
-    "repository",
-    "disabled",
+    "name", "displayName", "description", "logo", "suggestedPrompts",
+    "version", "author", "homepage", "repository", "disabled",
 }
 
 plugins = sorted((root / "plugins").iterdir())
@@ -43,10 +36,7 @@ seen_names = set()
 for pdir in plugins:
     if not pdir.is_dir():
         continue
-    manifest_path = pdir / "plugin.json"
-    if not manifest_path.is_file():
-        raise SystemExit(f"Missing plugin.json: {manifest_path}")
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
     unknown = set(data.keys()) - allowed_keys
     if unknown:
         raise SystemExit(f"Unknown plugin.json keys in {pdir.name}: {sorted(unknown)}")
@@ -59,23 +49,45 @@ for pdir in plugins:
     logo = data.get("logo")
     if logo and not (pdir / logo).is_file():
         raise SystemExit(f"Missing logo asset in {pdir.name}: {logo}")
-    prompts = data.get("suggestedPrompts") or []
-    if len(prompts) > 3:
+    if len(data.get("suggestedPrompts") or []) > 3:
         raise SystemExit(f"Too many suggestedPrompts (>3) in {pdir.name}")
     skills = list((pdir / "skills").glob("*/SKILL.md"))
     if not skills:
         raise SystemExit(f"No SKILL.md found under {pdir / 'skills'}")
     for skill_md in skills:
         txt = skill_md.read_text(encoding="utf-8")
-        if not txt.startswith("---\n"):
-            raise SystemExit(f"Missing YAML frontmatter in {skill_md}")
-        end = txt.find("\n---", 4)
-        if end == -1:
-            raise SystemExit(f"Unterminated YAML frontmatter in {skill_md}")
-        fm = txt[4:end]
+        if not txt.startswith("---\n") or txt.find("\n---", 4) == -1:
+            raise SystemExit(f"Invalid YAML frontmatter in {skill_md}")
+        fm = txt[4:txt.find("\n---", 4)]
         if "name:" not in fm or "description:" not in fm:
             raise SystemExit(f"Frontmatter missing name/description in {skill_md}")
-    print(f"  OK  plugins/{pdir.name} (name={name}, skills={len(skills)})")
+    print(f"  OK  plugins/{pdir.name} (name={name}, version={data.get('version')})")
+
+# Ensure zero CueStudio host-app imports inside src/cuestudio_sdk or plugins/.
+forbidden_roots = {
+    "channels", "editorial", "job_progress", "pipeline_tasks", "media_utils",
+    "explainer", "broadcast", "hexmedia", "narration", "llm_client", "tts_backends",
+    "bilibili_publish", "youtube_publish",
+}
+for base in (root / "src" / "cuestudio_sdk", root / "plugins"):
+    for py in sorted(base.rglob("*.py")):
+        tree = ast.parse(py.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                top = node.module.split(".")[0]
+                if top in forbidden_roots:
+                    raise SystemExit(f"Forbidden CueStudio import {node.module!r} in {py.relative_to(root)}")
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    top = a.name.split(".")[0]
+                    if top in forbidden_roots:
+                        raise SystemExit(f"Forbidden CueStudio import {a.name!r} in {py.relative_to(root)}")
+print("  OK  zero CueStudio host-app imports in SDK & plugins")
+
+# Ensure bundled page-turn.wav asset is present.
+if not (root / "src" / "cuestudio_sdk" / "assets" / "page-turn.wav").is_file():
+    raise SystemExit("Missing src/cuestudio_sdk/assets/page-turn.wav")
+print("  OK  SDK assets present")
 
 # Check for leaked personal home paths or secrets.
 forbidden_patterns = [
@@ -84,23 +96,17 @@ forbidden_patterns = [
     re.compile(r"SESSDATA\s*=\s*[A-Za-z0-9%]{10,}"),
 ]
 for path in sorted(root.rglob("*")):
-    if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
+    if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts or ".pytest_cache" in path.parts:
         continue
     if path.name == "validate.sh":
         continue
-    if path.suffix in {".md", ".py", ".sh", ".json", ".yml", ".yaml", ".svg"}:
+    if path.suffix in {".md", ".py", ".sh", ".json", ".yml", ".yaml", ".svg", ".toml"}:
         content = path.read_text(encoding="utf-8", errors="ignore")
         for pat in forbidden_patterns:
             m = pat.search(content)
             if m:
                 raise SystemExit(f"Forbidden pattern {pat.pattern!r} matched in {path.relative_to(root)}: {m.group(0)!r}")
 print("  OK  no leaked home paths or credentials")
-
-# Check single-source-of-truth voiceover bridge exists.
-vo_bridge = root / "plugins" / "cuestudio-voiceover" / "skills" / "voiceover" / "scripts" / "voiceover_bridge.py"
-if not vo_bridge.is_file():
-    raise SystemExit(f"Missing canonical voiceover bridge: {vo_bridge}")
-print("  OK  canonical voiceover_bridge.py present")
 PY
 
 echo "All validations passed."

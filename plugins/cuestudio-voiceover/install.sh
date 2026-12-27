@@ -6,40 +6,21 @@ PLUGIN_NAME="cuestudio-voiceover"
 SKILL_NAME="voiceover"
 TARGET="antigravity"
 PROJECT_DIR="$(pwd)"
-CUESTUDIO_REPO="${CUESTUDIO_ROOT:-}"
 
 usage() {
   cat <<EOF
-Usage: $(basename "$0") [--target antigravity|claude|codex|project] [--project DIR] [--repo PATH]
+Usage: $(basename "$0") [--target antigravity|claude|codex|project] [--project DIR]
 
-Installs the portable '$PLUGIN_NAME' bundle without modifying CueStudio source files
-or editing ~/.gemini/config/config.json.
+Installs the standalone '$PLUGIN_NAME' plugin (uses cuestudio-sdk; no CueStudio repo required).
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --target)
-      TARGET="${2:-}"
-      shift 2
-      ;;
-    --project)
-      PROJECT_DIR="${2:-}"
-      shift 2
-      ;;
-    --repo)
-      CUESTUDIO_REPO="${2:-}"
-      shift 2
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "Unknown option: $1" >&2
-      usage >&2
-      exit 1
-      ;;
+    --target) TARGET="${2:-}"; shift 2 ;;
+    --project) PROJECT_DIR="${2:-}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
 
@@ -54,64 +35,25 @@ case "$TARGET" in
     cp -R "$SCRIPT_DIR/skills" "$DEST/skills"
     chmod +x "$DEST/install.sh" "$DEST/uninstall.sh" "$DEST/skills/$SKILL_NAME/scripts/voiceover_bridge.py"
     python3 -m json.tool "$DEST/plugin.json" >/dev/null
-    HINT_FILE="$DEST/skills/$SKILL_NAME/.cuestudio_root"
     echo "Installed Antigravity plugin -> $DEST"
-    echo "Manage or uninstall in Antigravity Customizations, or run: $SCRIPT_DIR/uninstall.sh --target antigravity"
     ;;
   claude)
     DEST="$HOME/.claude/skills/$SKILL_NAME"
-    mkdir -p "$(dirname "$DEST")"
-    rm -rf "$DEST"
-    cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
+    mkdir -p "$(dirname "$DEST")"; rm -rf "$DEST"; cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
     chmod +x "$DEST/scripts/voiceover_bridge.py"
-    HINT_FILE="$DEST/.cuestudio_root"
     echo "Installed Claude skill -> $DEST"
     ;;
   codex)
     DEST="$HOME/.codex/skills/$SKILL_NAME"
-    mkdir -p "$(dirname "$DEST")"
-    rm -rf "$DEST"
-    cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
+    mkdir -p "$(dirname "$DEST")"; rm -rf "$DEST"; cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
     chmod +x "$DEST/scripts/voiceover_bridge.py"
-    HINT_FILE="$DEST/.cuestudio_root"
     echo "Installed Codex skill -> $DEST"
     ;;
   project)
     DEST="$PROJECT_DIR/.agents/skills/$SKILL_NAME"
-    mkdir -p "$(dirname "$DEST")"
-    rm -rf "$DEST"
-    cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
+    mkdir -p "$(dirname "$DEST")"; rm -rf "$DEST"; cp -R "$SCRIPT_DIR/skills/$SKILL_NAME" "$DEST"
     chmod +x "$DEST/scripts/voiceover_bridge.py"
-    HINT_FILE="$DEST/.cuestudio_root"
     echo "Installed project skill -> $DEST"
     ;;
-  *)
-    echo "Unsupported target: $TARGET (use antigravity|claude|codex|project)" >&2
-    exit 1
-    ;;
+  *) echo "Unsupported target: $TARGET" >&2; exit 1 ;;
 esac
-
-resolve_repo() {
-  local cand
-  for cand in \
-    "$CUESTUDIO_REPO" \
-    "$(cd "$SCRIPT_DIR/../.." && pwd)" \
-    "$PROJECT_DIR" \
-    "$HOME/OpenSourceProjects/OpenAiVideoFactory" \
-    "$HOME/OpenSourceProjects/cuestudio" \
-    "$HOME/Projects/cuestudio"; do
-    [[ -n "$cand" ]] || continue
-    if [[ -f "$cand/explainer/alignment.py" && -f "$cand/explainer/providers/__init__.py" ]]; then
-      (cd "$cand" && pwd)
-      return 0
-    fi
-  done
-  return 1
-}
-
-if REPO_ROOT="$(resolve_repo)"; then
-  printf '%s\n' "$REPO_ROOT" > "$HINT_FILE"
-  echo "Linked CueStudio foundation -> $REPO_ROOT"
-else
-  echo "Note: CueStudio repo not auto-detected. Re-run with --repo /path/to/cuestudio or set CUESTUDIO_ROOT." >&2
-fi

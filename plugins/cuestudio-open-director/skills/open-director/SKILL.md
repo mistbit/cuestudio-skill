@@ -29,7 +29,7 @@ python3 <SKILL_DIR>/scripts/cuestudio_bridge.py status
 python3 <SKILL_DIR>/scripts/cuestudio_bridge.py voices
 ```
 
-`cuestudio_bridge.py` 提供 `status` 与 `media-search`，并将 `voices` / `audio` / `master` 无缝转发给随包安装的 `voiceover_bridge.py`（唯一源码位于 `cuestudio-voiceover` 插件）。若 CueStudio 不在默认目录，可传 `--repo <path>` 或设置 `CUESTUDIO_ROOT`。
+`cuestudio_bridge.py` 直接调用独立的 `cuestudio-sdk`（无需克隆 CueStudio 主仓库），内置 `status`、`media-search`、`voices`、`audio` 与 `master` 全部子命令。
 
 ## 自由制片五步流程
 

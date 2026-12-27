@@ -29,7 +29,7 @@ description: >-
 PUB=<SKILL_DIR>/scripts/publish_bridge.py
 ```
 
-脚本会自动切入 CueStudio `.venv/bin/python` 并解析 `ffmpeg-full`（如在非默认位置，传入 `--repo <path>` 或设置 `CUESTUDIO_ROOT`）。
+脚本直接调用独立的 `cuestudio-sdk`（无需克隆 CueStudio 主仓库），配置位于 `~/.config/cuestudio-skill/.env`，缓存与登录态位于 `~/.cache/cuestudio-skill/`（或通过 `BILIUP_BIN` / `BILIUP_COOKIES` / `STUDIO_CACHE_DIR` 覆盖）。
 
 ## 标准发布流程
 
@@ -38,8 +38,8 @@ PUB=<SKILL_DIR>/scripts/publish_bridge.py
 python3 "$PUB" status
 ```
 若未就绪，引导用户：
-- **B 站**：在 CueStudio 运行 `./studio bilibili install && ./studio bilibili login`（或在 Web 控制台扫码登录）。
-- **YouTube**：在 CueStudio `.env` 填入 `STUDIO_YOUTUBE_CLIENT_ID` / `STUDIO_YOUTUBE_CLIENT_SECRET`，并在控制台完成 Google OAuth 授权。
+- **B 站**：直接运行 `python3 "$PUB" bilibili-install && python3 "$PUB" bilibili-login`（独立安装 `biliup` 并扫码登录）。
+- **YouTube**：在 `~/.config/cuestudio-skill/.env` 填入 `STUDIO_YOUTUBE_CLIENT_ID` / `STUDIO_YOUTUBE_CLIENT_SECRET`，完成 Google OAuth 授权。
 
 ### 2. （可选）查看 B 站合集 ID
 ```sh
