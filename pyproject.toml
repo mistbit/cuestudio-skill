@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cuestudio-sdk"
-version = "0.2.0"
+version = "0.2.1"
 description = "Standalone SDK for multi-backend TTS voiceover, forced word alignment, procedural SFX/BGM mixing, broadcast LUFS mastering, free media search, and Bilibili/YouTube publishing."
 readme = "README.md"
 license = "MIT"
@@ -42,9 +42,6 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cuestudio_sdk"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/cuestudio_sdk/assets" = "cuestudio_sdk/assets"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
