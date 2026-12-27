@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.cuestudio_root
+.env
+.env.*
+*.log
+.publishes/
+output/
+tmp/

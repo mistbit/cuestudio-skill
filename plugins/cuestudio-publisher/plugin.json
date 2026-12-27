@@ -1,0 +1,20 @@
+{
+  "name": "cuestudio-publisher",
+  "displayName": "CueStudio 发布助手",
+  "description": "Publish any local MP4 video to Bilibili (via biliup) and YouTube (via Data API v3 resumable OAuth) reusing CueStudio's existing auth, cover compression, chapter formatting, and duplicate-upload guards. Safe-by-default with dry-run previews, only_self on Bilibili, and private on YouTube.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "CueStudio"
+  },
+  "homepage": "https://github.com/mistbit/cuestudio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mistbit/cuestudio-skill"
+  },
+  "suggestedPrompts": [
+    "检查我本机 B 站和 YouTube 的登录与发布就绪状态",
+    "把指定本地 1080p MP4 预览投稿到 B 站（先 dry-run）",
+    "把指定本地 MP4 预览上传为 YouTube 私密视频（含封面与章节）"
+  ]
+}

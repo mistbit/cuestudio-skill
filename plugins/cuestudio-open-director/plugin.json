@@ -1,0 +1,20 @@
+{
+  "name": "cuestudio-open-director",
+  "displayName": "CueStudio 自由导演",
+  "description": "Unrestricted LLM-directed video production plugin: research live facts, search free media/arXiv assets, design bespoke 3D/WebGL/Canvas/Remotion/Manim/Blender visuals with zero template lock-in, and reuse CueStudio voiceover for TTS, alignment, mixing, LUFS mastering, and frame QA.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "CueStudio"
+  },
+  "homepage": "https://github.com/mistbit/cuestudio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mistbit/cuestudio-skill"
+  },
+  "suggestedPrompts": [
+    "用自由导演做一个 60 秒 3D 科普视频：为什么离太阳最近时北半球反而是冬天",
+    "调研一个开源项目或论文，自由设计可视化镜头并用 CueStudio 配音混音出片",
+    "检查本机可用的渲染引擎（WebGL/Three.js、Remotion、Manim、Blender）与音频底座"
+  ]
+}

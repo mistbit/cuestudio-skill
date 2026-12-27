@@ -1,0 +1,20 @@
+{
+  "name": "cuestudio-voiceover",
+  "displayName": "CueStudio 配音工坊",
+  "description": "Standalone voiceover, forced word alignment, SFX/BGM ducked mixing, SRT captions, and broadcast LUFS mastering powered by CueStudio's audio foundation (Volc Seed-TTS, MLX offline, Edge, OpenAI, HTTP).",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "CueStudio"
+  },
+  "homepage": "https://github.com/mistbit/cuestudio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mistbit/cuestudio-skill"
+  },
+  "suggestedPrompts": [
+    "检查我本机可用的配音后端、音色目录和拟音音效（SFX）",
+    "把这段旁白稿合成中文配音、SRT 字幕和词级时间轴 timeline.json",
+    "把这条无声 MP4 和旁白 WAV 按 -13.0 LUFS 响度混音压制成成片"
+  ]
+}
