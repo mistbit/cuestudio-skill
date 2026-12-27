@@ -4,12 +4,25 @@ from __future__ import annotations
 
 import numpy as np
 
-from cuestudio_sdk.alignment import build_char_alignment, compute_voice_rms_envelope, resolve_cue_time
-from cuestudio_sdk.audio_utils import display_caption, normalized, parse_loudness_stderr, phrases
+from cuestudio_sdk.alignment import (
+    build_char_alignment,
+    compute_voice_rms_envelope,
+    resolve_cue_time,
+)
+from cuestudio_sdk.audio_utils import (
+    display_caption,
+    normalized,
+    parse_loudness_stderr,
+    phrases,
+)
 from cuestudio_sdk.media import SubtitleCue, write_srt_file
 from cuestudio_sdk.media_search import is_safe_http_url, validate_public_http_url
 from cuestudio_sdk.pronunciation import resolve_spoken_text
-from cuestudio_sdk.publishing.bilibili import format_chapters_block, normalize_tags, parse_upload_output
+from cuestudio_sdk.publishing.bilibili import (
+    format_chapters_block,
+    normalize_tags,
+    parse_upload_output,
+)
 from cuestudio_sdk.security import sanitize_text
 from cuestudio_sdk.sfx import SUPPORTED_SFX, get_sfx, mix_audio_track
 

@@ -282,7 +282,10 @@ def _synthesize_volc(
     http_client_cls: Any = None,
     http_client: Any = None,
 ) -> Path:
-    from cuestudio_sdk.providers.volc import _synthesize_one_volc_pcm, resolve_volc_resource
+    from cuestudio_sdk.providers.volc import (
+        _synthesize_one_volc_pcm,
+        resolve_volc_resource,
+    )
 
     api_key = str(cfg.get("volc_api_key") or "").strip()
     if not api_key:

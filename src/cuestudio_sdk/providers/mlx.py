@@ -16,7 +16,10 @@ from cuestudio_sdk.media import (
     trim_and_normalize_waveform,
     write_pcm16_wav,
 )
-from cuestudio_sdk.paths import DEFAULT_CUSTOM_VOICE_MODEL, DEFAULT_CUSTOM_VOICE_REVISION
+from cuestudio_sdk.paths import (
+    DEFAULT_CUSTOM_VOICE_MODEL,
+    DEFAULT_CUSTOM_VOICE_REVISION,
+)
 from cuestudio_sdk.providers.base import (
     DEFAULT_AUDIO_CACHE_DIR,
     clear_mlx_cache,

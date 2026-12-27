@@ -18,7 +18,10 @@ import numpy as np
 
 from cuestudio_sdk.media import trim_and_normalize_waveform, write_pcm16_wav
 from cuestudio_sdk.paths import load_sdk_env
-from cuestudio_sdk.providers.base import DEFAULT_AUDIO_CACHE_DIR, compress_internal_pauses
+from cuestudio_sdk.providers.base import (
+    DEFAULT_AUDIO_CACHE_DIR,
+    compress_internal_pauses,
+)
 
 DEFAULT_VOLC_ENDPOINT = "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
 
